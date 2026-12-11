@@ -8,6 +8,7 @@ import com.example.stationski.payment.cqrs.command.ChangePaymentStatusCommand;
 import com.example.stationski.payment.cqrs.command.RecordPaymentCommand;
 import com.example.stationski.payment.cqrs.command.RefundPaymentCommand;
 import com.example.stationski.payment.cqrs.query.Queries;
+import com.example.stationski.payment.cqrs.query.QueryResults;
 import com.example.stationski.payment.dto.PaymentReceipt;
 import com.example.stationski.payment.dto.PaymentResponse;
 import com.example.stationski.payment.dto.Requests;
@@ -120,14 +121,14 @@ public class PaymentService {
         Checks.id(skierId);
         skierGateway.getSkier(skierId);   // 404 si le skieur n'existe pas
         return toResponses(queryGateway.query(new Queries.GetPaymentsBySkierQuery(skierId),
-                ResponseTypes.multipleInstancesOf(PaymentView.class)).join());
+                ResponseTypes.instanceOf(QueryResults.PaymentList.class)).join().getPayments());
     }
 
     public List<PaymentResponse> bySubscription(Long subscriptionId) {
         Checks.id(subscriptionId);
         skierGateway.getSubscription(subscriptionId);   // 404 si l'abonnement n'existe pas
         return toResponses(queryGateway.query(new Queries.GetPaymentsBySubscriptionQuery(subscriptionId),
-                ResponseTypes.multipleInstancesOf(PaymentView.class)).join());
+                ResponseTypes.instanceOf(QueryResults.PaymentList.class)).join().getPayments());
     }
 
     public List<RefundView> refunds(Long paymentId) {
@@ -177,7 +178,7 @@ public class PaymentService {
 
     private List<RefundView> refundsOf(Long paymentId) {
         return queryGateway.query(new Queries.GetRefundsQuery(paymentId),
-                ResponseTypes.multipleInstancesOf(RefundView.class)).join();
+                ResponseTypes.instanceOf(QueryResults.RefundList.class)).join().getRefunds();
     }
 
     private PaymentView awaitView(String aggregateId) {

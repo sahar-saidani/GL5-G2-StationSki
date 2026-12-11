@@ -92,18 +92,18 @@ public class PaymentProjection {
     }
 
     @QueryHandler
-    public List<PaymentView> handle(Queries.GetPaymentsBySkierQuery query) {
-        return payments.findBySkierId(query.getSkierId());
+    public QueryResults.PaymentList handle(Queries.GetPaymentsBySkierQuery query) {
+        return new QueryResults.PaymentList(payments.findBySkierId(query.getSkierId()));
     }
 
     @QueryHandler
-    public List<PaymentView> handle(Queries.GetPaymentsBySubscriptionQuery query) {
-        return payments.findBySubscriptionId(query.getSubscriptionId());
+    public QueryResults.PaymentList handle(Queries.GetPaymentsBySubscriptionQuery query) {
+        return new QueryResults.PaymentList(payments.findBySubscriptionId(query.getSubscriptionId()));
     }
 
     @QueryHandler
-    public List<RefundView> handle(Queries.GetRefundsQuery query) {
-        return refunds.findByPaymentIdOrderByIdAsc(query.getPaymentId());
+    public QueryResults.RefundList handle(Queries.GetRefundsQuery query) {
+        return new QueryResults.RefundList(refunds.findByPaymentIdOrderByIdAsc(query.getPaymentId()));
     }
 
     @QueryHandler

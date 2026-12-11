@@ -479,7 +479,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "pm.test('Remboursement de 50', () => pm.expect(Number(pm.response.json().amount)).to.eql(50));"
                 ]
               }
             }
@@ -498,7 +499,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "pm.test('Reçu cohérent', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('PARTIALLY_REFUNDED'); pm.expect(Number(j.netAmount)).to.eql(250); });"
                 ]
               }
             }
@@ -548,11 +550,20 @@
           ]
         },
         {
-          "name": "Etat des circuit breakers (direct skier-service)",
+          "name": "Etat de la gateway (health + circuit breakers)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "http://localhost:8081/actuator/circuitbreakers"
+            "url": {
+              "raw": "{{base}}/actuator/health",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
           },
           "event": [
             {
@@ -567,11 +578,20 @@
           ]
         },
         {
-          "name": "Métriques Prometheus (direct)",
+          "name": "Métriques Prometheus (via gateway)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "http://localhost:8081/actuator/prometheus"
+            "url": {
+              "raw": "{{base}}/actuator/prometheus",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "actuator",
+                "prometheus"
+              ]
+            }
           },
           "event": [
             {

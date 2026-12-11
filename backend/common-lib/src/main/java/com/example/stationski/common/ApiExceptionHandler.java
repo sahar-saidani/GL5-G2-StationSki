@@ -17,6 +17,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ApiExceptionHandler.class);
+
     private ResponseEntity<ErrorResponse> error(HttpStatus status, String message, HttpServletRequest request) {
         return ResponseEntity.status(status).body(new ErrorResponse(
                 LocalDateTime.now(ZoneId.systemDefault()), status.value(), message, request.getRequestURI()));
@@ -30,6 +32,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class, IllegalArgumentException.class, DateTimeException.class})
     public ResponseEntity<ErrorResponse> invalid(Exception ex, HttpServletRequest request) {
+        LOG.warn("400 sur {} : {}", request.getRequestURI(), ex.toString(), ex);
         return error(HttpStatus.BAD_REQUEST,
                 "Requête invalide : vérifier les champs requis, les types et les dates ISO", request);
     }

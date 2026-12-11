@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # =====================================================================================
 #  Image unique pour tous les microservices (contexte de build = dossier backend/)
 #    docker build -t stationski/skier-service --build-arg MODULE=skier-service --build-arg PORT=8081 backend
