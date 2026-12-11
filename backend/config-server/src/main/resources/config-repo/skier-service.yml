@@ -1,0 +1,22 @@
+# Configuration spécifique à skier-service (le datasource et le port restent dans l'application.yml du service,
+# car ils dépendent de l'environnement d'exécution : variables DB_URL, SERVER_PORT...).
+stationski:
+  scheduler:
+    piste-report-ms: 15000                 # rapport des pistes par couleur toutes les 15 s
+    expired-subscriptions-cron: "0 0 2 * * *"
+logging:
+  level:
+    com.example.stationski.skier: DEBUG
+
+# BusinessException vient de common-lib : à déclarer ici, pas dans la config partagée (la gateway n'a pas cette classe)
+resilience4j:
+  retry:
+    configs:
+      default:
+        ignoreExceptions:
+          - com.example.stationski.common.BusinessException
+  circuitbreaker:
+    configs:
+      default:
+        ignoreExceptions:
+          - com.example.stationski.common.BusinessException

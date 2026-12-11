@@ -1,0 +1,16 @@
+logging:
+  level:
+    com.example.stationski.course: DEBUG
+
+# BusinessException vient de common-lib : à déclarer ici, pas dans la config partagée (la gateway n'a pas cette classe)
+resilience4j:
+  retry:
+    configs:
+      default:
+        ignoreExceptions:
+          - com.example.stationski.common.BusinessException
+  circuitbreaker:
+    configs:
+      default:
+        ignoreExceptions:
+          - com.example.stationski.common.BusinessException

@@ -1,0 +1,9 @@
+# Activer avec : SPRING_PROFILES_ACTIVE=git (remplace le profil natif)
+spring:
+  cloud:
+    config:
+      server:
+        git:
+          uri: ${GIT_URI:https://gitlab.com/CHANGE-ME/stationski-config.git}
+          default-label: ${GIT_BRANCH:main}
+          clone-on-start: true

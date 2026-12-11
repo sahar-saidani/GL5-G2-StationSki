@@ -1,0 +1,25 @@
+# CQRS / Axon (TP CQRS) : le projecteur lit le flux d'événements en mode "tracking".
+axon:
+  eventhandling:
+    processors:
+      payment-projection:
+        mode: tracking
+        source: eventStore
+        initial-segment-count: 1
+logging:
+  level:
+    com.example.stationski.payment: DEBUG
+    org.axonframework: INFO
+
+# BusinessException vient de common-lib : à déclarer ici, pas dans la config partagée (la gateway n'a pas cette classe)
+resilience4j:
+  retry:
+    configs:
+      default:
+        ignoreExceptions:
+          - com.example.stationski.common.BusinessException
+  circuitbreaker:
+    configs:
+      default:
+        ignoreExceptions:
+          - com.example.stationski.common.BusinessException

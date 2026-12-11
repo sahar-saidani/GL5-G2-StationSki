@@ -1,0 +1,19 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ (les configurations d'exécution partagées sont dans .run/)
+.idea/
+*.iml
+out/
+
+# Frontend
+node_modules/
+dist/
+.angular/
+
+# Divers
+.env
+*.log
+.DS_Store

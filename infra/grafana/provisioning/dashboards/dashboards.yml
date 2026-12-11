@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: stationski
+    folder: Station de ski
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

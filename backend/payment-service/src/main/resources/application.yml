@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: payment-service
+  config:
+    import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+  cloud:
+    compatibility-verifier:
+      enabled: false
+    config:
+      fail-fast: false
+  # Valeurs de repli : le service démarre même si le Config Server est absent
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/payment_db?createDatabaseIfNotExist=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    show-sql: false
+
+server:
+  port: ${SERVER_PORT:8084}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+stationski:
+  clients:
+    skier-service:
+      url: ${SKIER_SERVICE_URL:http://skier-service}   # nom logique résolu par Eureka + Spring Cloud LoadBalancer (@LoadBalanced RestTemplate)
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+# ---------------- CQRS / Axon (TP CQRS) ----------------
+axon:
+  axonserver:
+    servers: ${AXON_SERVER:localhost:8124}
+    # enabled: false  -> bascule sur le profil "mysql-eventstore" (événements stockés dans MySQL, sans Axon Server)
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+  eventhandling:
+    processors:
+      payment-projection:
+        mode: tracking
+        source: eventStore
+        initial-segment-count: 1

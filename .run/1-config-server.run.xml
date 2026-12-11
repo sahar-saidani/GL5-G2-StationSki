@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="1. config-server" type="Application" factoryName="Application" folderName="StationSki">
+    <option name="MAIN_CLASS_NAME" value="com.example.stationski.config.ConfigServerApplication" />
+    <module name="config-server" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

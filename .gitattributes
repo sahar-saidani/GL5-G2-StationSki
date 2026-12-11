@@ -1,0 +1,5 @@
+# Les scripts shell doivent garder des fins de ligne LF (sinon "mvnw: not found" sous Linux / Docker)
+mvnw      text eol=lf
+*.sh      text eol=lf
+mvnw.cmd  text eol=crlf
+*.cmd     text eol=crlf

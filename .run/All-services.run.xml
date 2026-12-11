@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="All services" type="CompoundRunConfigurationType" folderName="StationSki">
+    <toRun name="1. config-server" type="Application" />
+    <toRun name="2. eureka-server" type="Application" />
+    <toRun name="3. skier-service" type="Application" />
+    <toRun name="4. course-service" type="Application" />
+    <toRun name="5. registration-service" type="Application" />
+    <toRun name="6. payment-service" type="Application" />
+    <toRun name="7. gateway-service" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

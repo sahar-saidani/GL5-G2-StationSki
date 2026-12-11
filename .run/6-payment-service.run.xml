@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="6. payment-service" type="Application" factoryName="Application" folderName="StationSki">
+    <option name="MAIN_CLASS_NAME" value="com.example.stationski.payment.PaymentServiceApplication" />
+    <module name="payment-service" />
+    <envs>
+      <env name="DB_URL" value="jdbc:mysql://localhost:3307/payment_db?createDatabaseIfNotExist=true&amp;serverTimezone=UTC&amp;useUnicode=true&amp;characterEncoding=UTF-8" />
+      <env name="DB_USERNAME" value="root" />
+      <env name="DB_PASSWORD" value="root" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

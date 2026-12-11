@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="5. registration-service" type="Application" factoryName="Application" folderName="StationSki">
+    <option name="MAIN_CLASS_NAME" value="com.example.stationski.registration.RegistrationServiceApplication" />
+    <module name="registration-service" />
+    <envs>
+      <env name="DB_URL" value="jdbc:mysql://localhost:3307/registration_db?createDatabaseIfNotExist=true&amp;serverTimezone=UTC&amp;useUnicode=true&amp;characterEncoding=UTF-8" />
+      <env name="DB_USERNAME" value="root" />
+      <env name="DB_PASSWORD" value="root" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,5 @@
+# Profil optionnel : stocker les événements dans MySQL au lieu d'Axon Server
+#   SPRING_PROFILES_ACTIVE=mysql-eventstore
+axon:
+  axonserver:
+    enabled: false

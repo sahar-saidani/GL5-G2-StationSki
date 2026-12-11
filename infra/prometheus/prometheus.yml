@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  # dns_sd_configs : tous les conteneurs d'un service (docker compose --scale) sont découverts via le DNS Docker
+  - job_name: gateway-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{names: [gateway-service], type: A, port: 8080}]
+  - job_name: skier-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{names: [skier-service], type: A, port: 8081}]
+  - job_name: course-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{names: [course-service], type: A, port: 8082}]
+  - job_name: registration-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{names: [registration-service], type: A, port: 8083}]
+  - job_name: payment-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs: [{names: [payment-service], type: A, port: 8084}]

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  POM agrégateur à la racine du dépôt : ouvrir le dossier GL5-G2-StationSki dans IntelliJ suffit pour que
+  TOUS les modules Maven (backend/*) soient importés. "mvn clean verify" à la racine construit tout le backend.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example.stationski</groupId>
+    <artifactId>gl5-g2-stationski</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>GL5-G2-StationSki</name>
+
+    <modules>
+        <module>backend</module>
+    </modules>
+</project>

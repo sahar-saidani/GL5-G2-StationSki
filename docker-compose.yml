@@ -1,0 +1,207 @@
+# =====================================================================================
+#  Station de ski - architecture microservices
+#    docker compose up --build -d                         # tout construire et démarrer
+#    docker compose up -d --scale skier-service=2         # 2 instances (équilibrage de charge, TP4)
+#    docker compose up -d mysql axon-server zipkin         # seulement l'infra (pour lancer les services depuis IntelliJ)
+# =====================================================================================
+name: stationski
+
+x-service-env: &service-env
+  CONFIG_SERVER_URL: http://config-server:8888
+  EUREKA_URL: http://eureka-server:8761/eureka/
+  ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+  DB_USERNAME: root
+  DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+  JAVA_OPTS: "-Xms128m -Xmx384m -XX:+UseSerialGC"
+
+x-healthy-infra: &wait-for-infra
+  config-server:
+    condition: service_healthy
+  eureka-server:
+    condition: service_healthy
+  mysql:
+    condition: service_healthy
+
+x-healthcheck: &spring-health
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 30s
+
+services:
+  # ------------------------------------------------------------ données & outils
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3307:3306"        # 3307 côté machine pour ne pas gêner un MySQL local
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  adminer:                 # interface web pour voir MySQL : http://localhost:8089
+    image: adminer:4
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    ports:
+      - "8089:8080"
+
+  axon-server:
+    image: axoniq/axonserver:2024.2.21-jdk-17-nonroot
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+      AXONIQ_AXONSERVER_NAME: axon-server
+      AXONIQ_AXONSERVER_HOSTNAME: axon-server
+
+    hostname: axon-server
+    ports:
+      - "8024:8024"        # console web
+      - "8124:8124"        # gRPC
+    volumes:
+      - axon-data:/axonserver/data
+      - axon-events:/axonserver/events
+
+  zipkin:
+    image: openzipkin/zipkin:3
+    ports:
+      - "9411:9411"
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  # ------------------------------------------------------------ infrastructure Spring Cloud
+  config-server:
+    image: stationski/config-server:latest
+    restart: on-failure
+    build:
+      context: ./backend
+      args: { MODULE: config-server, PORT: "8888" }
+    environment:
+      # le Config Server résout les ${...} des fichiers partagés avec SON environnement
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+      JAVA_OPTS: "-Xms64m -Xmx256m -XX:+UseSerialGC"
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health | grep -q UP"]
+      <<: *spring-health
+
+  eureka-server:
+    image: stationski/eureka-server:latest
+    restart: on-failure
+    build:
+      context: ./backend
+      args: { MODULE: eureka-server, PORT: "8761" }
+    environment:
+      JAVA_OPTS: "-Xms64m -Xmx256m -XX:+UseSerialGC"
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP"]
+      <<: *spring-health
+
+  gateway-service:
+    image: stationski/gateway-service:latest
+    restart: on-failure
+    build:
+      context: ./backend
+      args: { MODULE: gateway-service, PORT: "8080" }
+    environment:
+      <<: *service-env
+    depends_on:
+      <<: *wait-for-infra
+    ports:
+      - "8080:8080"
+
+  # ------------------------------------------------------------ les 4 microservices métier
+  # (pas de "ports:" -> plusieurs instances possibles avec --scale ; accès via la gateway :8080)
+  skier-service:
+    image: stationski/skier-service:latest
+    restart: on-failure
+    build:
+      context: ./backend
+      args: { MODULE: skier-service, PORT: "8081" }
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:mysql://mysql:3306/skier_db?createDatabaseIfNotExist=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8
+    depends_on:
+      <<: *wait-for-infra
+
+  course-service:
+    image: stationski/course-service:latest
+    restart: on-failure
+    build:
+      context: ./backend
+      args: { MODULE: course-service, PORT: "8082" }
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:mysql://mysql:3306/course_db?createDatabaseIfNotExist=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8
+    depends_on:
+      <<: *wait-for-infra
+
+  registration-service:
+    image: stationski/registration-service:latest
+    restart: on-failure
+    build:
+      context: ./backend
+      args: { MODULE: registration-service, PORT: "8083" }
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:mysql://mysql:3306/registration_db?createDatabaseIfNotExist=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8
+    depends_on:
+      <<: *wait-for-infra
+
+  payment-service:
+    image: stationski/payment-service:latest
+    restart: on-failure
+    build:
+      context: ./backend
+      args: { MODULE: payment-service, PORT: "8084" }
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:mysql://mysql:3306/payment_db?createDatabaseIfNotExist=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8
+      AXON_SERVER: axon-server:8124
+    depends_on:
+      <<: *wait-for-infra
+      axon-server:
+        condition: service_started
+
+  # ------------------------------------------------------------ frontend Angular (nginx + proxy vers la gateway)
+  frontend:
+    image: stationski/frontend:latest
+    restart: on-failure
+    build:
+      context: ./frontend
+    depends_on:
+      - gateway-service
+    ports:
+      - "4200:80"
+
+volumes:
+  mysql-data:
+  axon-data:
+  axon-events:

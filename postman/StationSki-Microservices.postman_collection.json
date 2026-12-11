@@ -1,0 +1,591 @@
+{
+  "info": {
+    "name": "StationSki Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Skieurs, pistes, abonnements",
+      "item": [
+        {
+          "name": "Ajouter un skieur (avec abonnement)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/skier/add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alice\",\n  \"lastName\": \"Martin\",\n  \"dateOfBirth\": \"1990-05-12\",\n  \"city\": \"Tunis\",\n  \"subscription\": {\n    \"typeSub\": \"ANNUAL\",\n    \"startDate\": \"2026-12-01\",\n    \"price\": 300\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('skierId', j.numSkier);",
+                  "pm.collectionVariables.set('subId', j.subscription.numSub);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tous les skieurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/skier/all"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ajouter une piste",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/piste/add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"namePiste\": \"Aigle\",\n  \"color\": \"RED\",\n  \"length\": 1200,\n  \"slope\": 25\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('pisteId', j.numPiste);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Affecter skieur à piste",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base}}/stationSki/skier/assignToPiste/{{skierId}}/{{pisteId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statut d'un abonnement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/subscription/{{subId}}/status?asOf=2026-12-15"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Cours, moniteurs, planning",
+      "item": [
+        {
+          "name": "Ajouter un cours",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/course/add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"level\": 2,\n  \"typeCourse\": \"COLLECTIVE_ADULT\",\n  \"support\": \"SKI\",\n  \"price\": 80,\n  \"timeSlot\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('courseId', j.numCourse);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ajouter un moniteur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/instructor/add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Karim\",\n  \"lastName\": \"Ben Ali\",\n  \"dateOfHire\": \"2020-01-10\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('instructorId', j.numInstructor);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Affecter le cours au moniteur",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base}}/stationSki/instructor/{{instructorId}}/courses/{{courseId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disponibilité du moniteur (lundi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/planning/availability/{{instructorId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dayOfWeek\": \"MONDAY\",\n  \"startTime\": \"08:00:00\",\n  \"endTime\": \"18:00:00\",\n  \"validFrom\": \"2026-12-01\",\n  \"validUntil\": \"2027-03-31\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer un créneau (adapter les dates : un lundi futur)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/planning/slots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": {{courseId}},\n  \"instructorId\": {{instructorId}},\n  \"startTime\": \"2026-12-21T09:00:00\",\n  \"endTime\": \"2026-12-21T10:00:00\",\n  \"maxCapacity\": 4\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('slotId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créneaux disponibles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/planning/slots/available?from=2026-12-01T00:00:00&to=2027-03-31T00:00:00"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Inscriptions",
+      "item": [
+        {
+          "name": "Inscrire un skieur à un créneau",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base}}/stationSki/registration/skier/{{skierId}}/slot/{{slotId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('regId', j.numRegistration);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscriptions d'un skieur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/registration/skier/{{skierId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscriptions d'un cours (via course-service)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/course/{{courseId}}/registrations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Skieur le plus actif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/registration/mostActiveSkier"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Annuler l'inscription",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base}}/stationSki/registration/{{regId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Paiements (CQRS)",
+      "item": [
+        {
+          "name": "Enregistrer un paiement (PENDING)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skierId\": {{skierId}},\n  \"subscriptionId\": {{subId}},\n  \"amount\": 300.0,\n  \"method\": \"CARD\",\n  \"transactionReference\": \"TX-{{$timestamp}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('payId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer (PAID)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/payments/{{payId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PAID\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rembourser partiellement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base}}/stationSki/payments/{{payId}}/refunds",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50.0,\n  \"reason\": \"Geste commercial\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reçu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/payments/{{payId}}/receipt"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Montant net encaissé (CARD)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/stationSki/payments/stats/collected?method=CARD"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Infra / résilience",
+      "item": [
+        {
+          "name": "Instance qui répond (load balancing)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base}}/skier-service/instance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Etat des circuit breakers (direct skier-service)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8081/actuator/circuitbreakers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Métriques Prometheus (direct)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:8081/actuator/prometheus"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Statut 2xx', () => pm.response.to.be.success);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

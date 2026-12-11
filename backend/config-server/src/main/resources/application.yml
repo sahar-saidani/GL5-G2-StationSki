@@ -1,0 +1,23 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    compatibility-verifier:
+      enabled: false
+    config:
+      server:
+        # --- Mode par défaut : dépôt "natif" embarqué (dossier config-repo), fonctionne hors ligne ---
+        native:
+          search-locations: classpath:/config-repo
+        # --- Mode du TP : dépôt Git. Pour l'utiliser : SPRING_PROFILES_ACTIVE=git et GIT_URI=https://gitlab.com/... ---
+  profiles:
+    active: native
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

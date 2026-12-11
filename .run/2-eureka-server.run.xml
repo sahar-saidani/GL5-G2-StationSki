@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="2. eureka-server" type="Application" factoryName="Application" folderName="StationSki">
+    <option name="MAIN_CLASS_NAME" value="com.example.stationski.eureka.EurekaServerApplication" />
+    <module name="eureka-server" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
